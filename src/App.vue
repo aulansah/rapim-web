@@ -1,3 +1,8 @@
 <template>
-  <h1>RAPIM TelkomGroup</h1>
+  <RouterView />
+  <ToastHost />
 </template>
+
+<script setup>
+import ToastHost from './components/ToastHost.vue'
+</script>
