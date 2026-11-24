@@ -10,7 +10,7 @@
       </select>
     </label>
     <div><button class="btn primary" :disabled="f.title.length < 3 || busy">Kirim</button></div>
-    <p class="small muted" style="margin:0">Disimpan lalu di-push ke semua device yang mengaktifkan notifikasi.</p>
+    <p class="small muted" style="margin:0">Notifikasi akan disimpan dan dikirimkan ke seluruh perangkat peserta yang mengaktifkan notifikasi.</p>
   </form>
   <div class="card" style="margin-top:16px">
     <h2>Riwayat</h2>
@@ -42,11 +42,11 @@ async function publish() {
   busy.value = true
   try {
     await api.post('/api/notifications', { ...f })
-    toast('Notifikasi dikirim')
+    toast('Notifikasi berhasil dikirim')
     f.title = ''
     reload()
   } catch (e) {
-    toast(e.message, 'error')
+    toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   } finally {
     busy.value = false
   }

@@ -7,8 +7,8 @@
     </details>
   </LoadState>
   <div class="card" style="margin-top:14px">
-    <b>Hubungi panitia</b>
-    <p class="small muted" style="margin:4px 0 0">Datangi meja registrasi di lobby auditorium, atau kirim pertanyaan lewat <RouterLink to="/ask">Ask the BoE</RouterLink>.</p>
+    <b>Hubungi Panitia</b>
+    <p class="small muted" style="margin:4px 0 0">Silakan mengunjungi meja registrasi di lobi auditorium atau mengirimkan pertanyaan melalui menu <RouterLink to="/ask">Ask the BoE</RouterLink>.</p>
   </div>
 </template>
 

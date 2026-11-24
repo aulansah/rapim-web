@@ -4,9 +4,9 @@
     <h2>{{ editing ? 'Ubah berita' : 'Berita baru' }}</h2>
     <div class="grid two">
       <label class="field">Tag <input v-model.trim="f.tag" placeholder="Update / Pengumuman" />
-        <span v-if="errs.tag" class="err">Tag {{ errs.tag }}</span></label>
+        <span v-if="errs.tag" class="err">Tag wajib diisi (maksimal 40 karakter).</span></label>
       <label class="field">Judul <input v-model.trim="f.title" />
-        <span v-if="errs.title" class="err">Judul {{ errs.title }}</span></label>
+        <span v-if="errs.title" class="err">Judul wajib diisi (3–200 karakter).</span></label>
     </div>
     <label class="field">Isi <textarea v-model="f.body"></textarea></label>
     <div class="row">
@@ -26,7 +26,7 @@
             <td class="small muted">{{ fmtDateTime(n.timestamp) }}</td>
             <td class="row" style="flex-wrap:nowrap">
               <button class="btn sm" type="button" @click="edit(n)">Ubah</button>
-              <button class="btn sm danger" type="button" @click="remove(n)">{{ confirmId === n.id ? 'Yakin?' : 'Hapus' }}</button>
+              <button class="btn sm danger" type="button" @click="remove(n)">{{ confirmId === n.id ? 'Konfirmasi hapus' : 'Hapus' }}</button>
             </td>
           </tr>
         </tbody>
@@ -66,12 +66,12 @@ async function save() {
   try {
     if (editing.value) await api.put(`/api/news/${editing.value}`, { ...f })
     else await api.post('/api/news', { ...f })
-    toast(editing.value ? 'Berita diperbarui' : 'Berita diterbitkan')
+    toast(editing.value ? 'Berita berhasil diperbarui' : 'Berita berhasil diterbitkan')
     reset()
     reload()
   } catch (e) {
     if (e.status === 422) errs.value = e.details
-    else toast(e.message, 'error')
+    else toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   } finally {
     busy.value = false
   }
@@ -86,10 +86,10 @@ async function remove(n) {
   confirmId.value = null
   try {
     await api.del(`/api/news/${n.id}`)
-    toast('Berita dihapus (soft delete)')
+    toast('Berita berhasil dihapus')
     reload()
   } catch (e) {
-    toast(e.message, 'error')
+    toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   }
 }
 </script>

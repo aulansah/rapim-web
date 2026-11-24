@@ -12,7 +12,7 @@ export function useLoad(loader, initial = null) {
     try {
       data.value = await loader()
     } catch (e) {
-      error.value = e.message || 'Gagal memuat data'
+      error.value = e.status === 404 ? 'Data tidak ditemukan.' : 'Data gagal dimuat. Silakan periksa koneksi Anda.'
     } finally {
       loading.value = false
     }

@@ -5,7 +5,7 @@
       <span class="tag">{{ data.tag }}</span>
       <h2 style="margin-top:10px;font-size:1.25rem">{{ data.title }}</h2>
       <p class="small muted">{{ fmtDateTime(data.timestamp) }}</p>
-      <p style="white-space:pre-line">{{ data.body || 'Tidak ada detail tambahan.' }}</p>
+      <p style="white-space:pre-line">{{ data.body || 'Tidak ada keterangan tambahan.' }}</p>
     </article>
   </LoadState>
 </template>
