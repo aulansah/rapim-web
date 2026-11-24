@@ -4,7 +4,8 @@ import { deepLinkToRoute, fmtDistance } from '../src/components/format'
 describe('format helpers', () => {
   it('maps app deep links to web routes', () => {
     expect(deepLinkToRoute('rapim://app/rundown')).toBe('/rundown')
-    expect(deepLinkToRoute('rapim://app/feedback')).toBe('/materials')
+    expect(deepLinkToRoute('rapim://app/feedback')).toBe('/feedback')
+    expect(deepLinkToRoute('rapim://app/attendance')).toBe('/attendance')
     expect(deepLinkToRoute('rapim://app/unknown')).toBe('/')
     expect(deepLinkToRoute('https://evil.example')).toBeNull()
     expect(deepLinkToRoute('')).toBeNull()

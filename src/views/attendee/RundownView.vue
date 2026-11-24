@@ -1,5 +1,5 @@
 <template>
-  <h1>Rundown</h1>
+  <PageHeader title="Rundown" back="/" />
   <LoadState :loading="loading" :error="error" :empty="!data.length" @retry="reload">
     <div class="tabs" role="tablist">
       <button v-for="(d, i) in data" :key="d.id" type="button" role="tab" :aria-selected="i === active" :class="{ on: i === active }" @click="active = i">{{ d.label }}</button>
@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
 import { ref, computed } from 'vue'
 import { api } from '../../api/client'
 import { useLoad } from '../../components/useLoad'

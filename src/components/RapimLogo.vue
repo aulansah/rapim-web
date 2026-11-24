@@ -1,10 +1,10 @@
 <template>
-  <span class="logo" :class="{ light }">
-    <span class="mark">R</span>
-    <span class="word">RAPIM<small>TelkomGroup</small></span>
+  <span class="logo" :class="{ light, sm: small }">
+    <span class="word">RAPIM</span>
+    <small>TELKOMGROUP</small>
   </span>
 </template>
 
 <script setup>
-defineProps({ light: Boolean })
+defineProps({ light: Boolean, small: Boolean })
 </script>

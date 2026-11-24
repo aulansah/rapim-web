@@ -11,6 +11,9 @@ export function fmtDistance(m) {
 export function deepLinkToRoute(link) {
   if (!link || !link.startsWith('rapim://app/')) return null
   const path = link.slice('rapim://app/'.length)
-  const map = { rundown: '/rundown', feedback: '/materials', attendance: '/presence', presence: '/presence', news: '/news', askboe: '/ask', gallery: '/gallery' }
+  const map = {
+    rundown: '/rundown', feedback: '/feedback', attendance: '/attendance', presence: '/presence', maps: '/maps', news: '/news',
+    askboe: '/ask', gallery: '/gallery', content: '/content', selfie: '/selfie', notifications: '/notifications', settings: '/settings', help: '/help',
+  }
   return map[path.split('/')[0]] || '/'
 }

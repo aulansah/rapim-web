@@ -1,5 +1,5 @@
 <template>
-  <h1>Galeri</h1>
+  <PageHeader title="Gallery" back="/" />
   <div class="tabs">
     <button v-for="d in days" :key="d" type="button" :class="{ on: d === day }" @click="day = d">{{ d || 'Semua' }}</button>
   </div>
@@ -14,6 +14,7 @@
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
 import { ref, computed } from 'vue'
 import { api } from '../../api/client'
 import { useLoad } from '../../components/useLoad'
