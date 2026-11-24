@@ -21,6 +21,14 @@ const routes = [
       { path: 'profile', component: () => import('../views/attendee/ProfileView.vue') },
     ],
   },
+  {
+    path: '/admin',
+    component: () => import('../layouts/AdminLayout.vue'),
+    meta: { auth: true, admin: true },
+    children: [
+      { path: '', component: () => import('../views/admin/DashboardView.vue') },
+    ],
+  },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
