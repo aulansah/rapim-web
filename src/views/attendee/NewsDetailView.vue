@@ -1,9 +1,9 @@
 <template>
-  <RouterLink to="/news" class="small">← Berita</RouterLink>
+  <PageHeader title="News" back="/news" />
   <LoadState :loading="loading" :error="error" @retry="reload">
-    <article class="card" style="margin-top:10px" v-if="data">
+    <article class="card" v-if="data">
       <span class="tag">{{ data.tag }}</span>
-      <h1 style="margin-top:10px">{{ data.title }}</h1>
+      <h2 style="margin-top:10px;font-size:1.25rem">{{ data.title }}</h2>
       <p class="small muted">{{ fmtDateTime(data.timestamp) }}</p>
       <p style="white-space:pre-line">{{ data.body || 'Tidak ada detail tambahan.' }}</p>
     </article>
@@ -11,6 +11,7 @@
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
 import { useRoute } from 'vue-router'
 import { api } from '../../api/client'
 import { useLoad } from '../../components/useLoad'

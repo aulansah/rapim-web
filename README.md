@@ -2,8 +2,12 @@
 
 Web app untuk **RAPIM TelkomGroup**, satu aplikasi untuk dua peran:
 
-- **Peserta**: beranda (AKHLAK + berita), rundown per hari, Ask the BoE (upvote), presensi (QR + peta geofence + check-in
-  dengan lokasi browser), galeri, materi & survei, notifikasi (deep link `rapim://app/...` dibuka sebagai halaman web), profil & pengaturan.
+- **Peserta** — tampilannya mengikuti app RAPIM TelkomGroup (Poppins, satu kolom selebar HP, bottom tab
+  **Home · Feedback · Presence · Maps · Profile**):
+  - Home: sapaan + jam, banner AKHLAK, grid *Explore RAPIM* (News, Rundown, Gallery, Content, Ask the BoE, Selfie)
+  - Feedback: kartu survei dengan QR; Presence: tombol **SCAN QR CODE** (kamera + `BarcodeDetector` bila browser mendukung,
+    selain itu QR milik sendiri) + lokasi browser; Maps: peta penuh + kartu **Go To Location**
+  - Profile: My Attendance, Notifications (deep link `rapim://app/...` dibuka sebagai halaman web), Settings, Help & Support
 - **Admin** (`/admin`): dashboard, kelola berita, rundown, jawab pertanyaan, kirim notifikasi, tambah foto galeri.
 
 Backend: [`rapim-api`](../rapim-api) (Go + Fiber). Stack web: Vite, Vue 3 (`<script setup>`), Vue Router, Pinia, Leaflet, qrcode, Vitest.
@@ -33,7 +37,7 @@ src/
   layouts/             AttendeeLayout (top/bottom nav), AdminLayout (sidebar)
   views/attendee/      halaman peserta
   views/admin/         halaman admin
-  components/          LoadState, QrCode, VenueMap (Leaflet), toast, useLoad, format
+  components/          AppIcon (ikon garis + aksen merah), PageHeader, LoadState, QrCode, toast, useLoad, format
 tests/                 Vitest: api client (refresh, error 422, 204) dan helper format
 ```
 

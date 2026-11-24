@@ -1,36 +1,26 @@
 <template>
   <div class="auth-page">
-    <section class="brand">
-      <RapimLogo light />
-      <div>
-        <h1 style="font-size:2rem">Rapat Pimpinan TelkomGroup</h1>
-        <p>Rundown, presensi, Ask the BoE dan pengumuman acara dalam satu tempat.</p>
-      </div>
-      <small>Amanah · Kompeten · Harmonis · Loyal · Adaptif · Kolaboratif</small>
-    </section>
-    <section class="form">
-      <div>
-        <h2>Masuk</h2>
-        <form class="stack" @submit.prevent="submit">
-          <label class="field">Email
-            <input v-model.trim="email" type="email" autocomplete="username" required />
-          </label>
-          <label class="field">Password
-            <input v-model="password" type="password" autocomplete="current-password" required />
-          </label>
-          <p v-if="error" class="err" role="alert">{{ error }}</p>
-          <button class="btn primary" :disabled="busy">{{ busy ? 'Memproses…' : 'Masuk' }}</button>
-        </form>
-        <p class="small muted">Belum punya akun? <RouterLink to="/register">Daftar</RouterLink></p>
-        <div class="demo">
-          Akun demo (password <code>rapim12345</code>):
-          <div class="row" style="margin-top:6px">
-            <button class="btn sm" type="button" @click="fill('auldy@rapim.test')">Peserta</button>
-            <button class="btn sm" type="button" @click="fill('admin@rapim.test')">Admin</button>
-          </div>
+    <div class="auth-card">
+      <RapimLogo />
+      <form class="stack" @submit.prevent="submit">
+        <label class="field">Email
+          <input v-model.trim="email" type="email" autocomplete="username" required />
+        </label>
+        <label class="field">Password
+          <input v-model="password" type="password" autocomplete="current-password" required />
+        </label>
+        <p v-if="error" class="err" role="alert" style="margin:0">{{ error }}</p>
+        <button class="btn primary block" :disabled="busy">{{ busy ? 'Memproses…' : 'Masuk' }}</button>
+      </form>
+      <p class="small muted" style="margin:0;text-align:center">Belum punya akun? <RouterLink to="/register">Daftar</RouterLink></p>
+      <div class="demo">
+        Akun demo (password <code>rapim12345</code>):
+        <div class="row" style="margin-top:6px">
+          <button class="btn sm" type="button" @click="fill('auldy@rapim.test')">Peserta</button>
+          <button class="btn sm" type="button" @click="fill('admin@rapim.test')">Admin</button>
         </div>
       </div>
-    </section>
+    </div>
   </div>
 </template>
 

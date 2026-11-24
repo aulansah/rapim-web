@@ -1,5 +1,5 @@
 <template>
-  <h1>Ask the BoE</h1>
+  <PageHeader title="Ask the BoE" back="/" />
   <form class="card stack" @submit.prevent="ask">
     <label class="field">Pertanyaan untuk Board of Executives
       <textarea v-model="question" maxlength="500" placeholder="Tulis pertanyaanmu (5–500 karakter)"></textarea>
@@ -10,7 +10,7 @@
     </div>
   </form>
 
-  <h2 style="margin-top:20px">Pertanyaan populer</h2>
+  <h2 class="section-label">Pertanyaan populer</h2>
   <LoadState :loading="loading" :error="error" :empty="!data.length" @retry="reload">
     <div class="grid">
       <div v-for="q in data" :key="q.id" class="card qa">
@@ -29,6 +29,7 @@
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
 import { ref } from 'vue'
 import { api } from '../../api/client'
 import { useLoad } from '../../components/useLoad'

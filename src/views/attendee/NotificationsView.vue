@@ -1,5 +1,5 @@
 <template>
-  <h1>Notifikasi</h1>
+  <PageHeader title="Notifications" back="/profile" />
   <div class="card">
     <LoadState :loading="loading" :error="error" :empty="!data.length" @retry="reload">
       <ul class="list">
@@ -17,6 +17,7 @@
 </template>
 
 <script setup>
+import PageHeader from '../../components/PageHeader.vue'
 import { useRouter } from 'vue-router'
 import { api } from '../../api/client'
 import { useLoad } from '../../components/useLoad'

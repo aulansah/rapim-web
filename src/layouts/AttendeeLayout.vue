@@ -1,48 +1,28 @@
 <template>
-  <header class="topbar">
-    <div class="wrap">
-      <RouterLink to="/" class="logo-link" aria-label="Beranda"><RapimLogo /></RouterLink>
-      <nav class="topnav" aria-label="Menu utama">
-        <RouterLink v-for="l in links" :key="l.to" :to="l.to">{{ l.label }}</RouterLink>
-      </nav>
-      <span class="spacer"></span>
-      <RouterLink to="/notifications" class="btn sm bell" aria-label="Notifikasi">
-        🔔<span v-if="unread" class="dot" aria-hidden="true"></span>
+  <div class="app">
+    <main class="app-main"><RouterView /></main>
+    <nav class="tabbar" aria-label="Menu utama">
+      <RouterLink v-for="t in tabs" :key="t.to" :to="t.to" :class="{ on: isOn(t) }" :aria-current="isOn(t) ? 'page' : undefined">
+        <AppIcon class="ic" :name="isOn(t) && t.filled ? t.filled : t.icon" :size="26" />
+        {{ t.label }}
       </RouterLink>
-      <RouterLink v-if="auth.isAdmin" to="/admin" class="btn sm">Admin</RouterLink>
-      <RouterLink to="/profile" class="btn sm">{{ auth.user?.firstName || 'Profil' }}</RouterLink>
-    </div>
-  </header>
-  <main class="wrap page"><RouterView /></main>
-  <nav class="bottomnav" aria-label="Menu bawah">
-    <RouterLink v-for="l in mobile" :key="l.to" :to="l.to"><span aria-hidden="true">{{ l.icon }}</span>{{ l.label }}</RouterLink>
-  </nav>
+    </nav>
+  </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import RapimLogo from '../components/RapimLogo.vue'
-import { useAuth } from '../stores/auth'
-import { api } from '../api/client'
+import AppIcon from '../components/AppIcon.vue'
 
-const auth = useAuth()
+// Same five tabs as the RAPIM app. Inner pages (news, rundown, ...) keep "Home" highlighted,
+// profile sub-pages keep "Profile" highlighted.
+const tabs = [
+  { to: '/', label: 'Home', icon: 'home', filled: 'homeFill', match: ['/', '/news', '/rundown', '/gallery', '/content', '/ask', '/selfie'] },
+  { to: '/feedback', label: 'Feedback', icon: 'feedback', match: ['/feedback'] },
+  { to: '/presence', label: 'Presence', icon: 'presence', match: ['/presence'] },
+  { to: '/maps', label: 'Maps', icon: 'maps', match: ['/maps'] },
+  { to: '/profile', label: 'Profile', icon: 'profile', match: ['/profile', '/attendance', '/notifications', '/settings', '/help'] },
+]
 const route = useRoute()
-const links = [
-  { to: '/', label: 'Beranda' }, { to: '/rundown', label: 'Rundown' }, { to: '/news', label: 'Berita' },
-  { to: '/ask', label: 'Ask the BoE' }, { to: '/presence', label: 'Presensi' }, { to: '/gallery', label: 'Galeri' },
-  { to: '/materials', label: 'Materi' },
-]
-const mobile = [
-  { to: '/', label: 'Beranda', icon: '🏠' }, { to: '/rundown', label: 'Rundown', icon: '🗓️' },
-  { to: '/presence', label: 'Presensi', icon: '📍' }, { to: '/ask', label: 'Tanya', icon: '💬' },
-  { to: '/profile', label: 'Profil', icon: '👤' },
-]
-
-const unread = ref(false)
-async function checkUnread() {
-  try { unread.value = (await api.get('/api/notifications')).some((n) => n.unread) } catch { /* ignore */ }
-}
-onMounted(checkUnread)
-watch(() => route.path, checkUnread)
+const isOn = (t) => t.match.some((m) => (m === '/' ? route.path === '/' : route.path === m || route.path.startsWith(m + '/')))
 </script>

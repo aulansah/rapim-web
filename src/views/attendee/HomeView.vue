@@ -1,39 +1,76 @@
 <template>
-  <section class="hero">
-    <p class="small" style="opacity:.85;margin:0">Selamat datang,</p>
-    <h1>{{ auth.user?.name }}</h1>
-    <p style="margin:0;opacity:.9">{{ auth.user?.jobTitle }}<span v-if="auth.user?.company"> · {{ auth.user.company }}</span></p>
-    <div class="row" style="margin-top:14px">
-      <RouterLink to="/presence" class="btn">📍 Presensi</RouterLink>
-      <RouterLink to="/rundown" class="btn">🗓️ Rundown</RouterLink>
+  <section class="greet">
+    <div class="avatar"><AppIcon name="profile" :size="30" /></div>
+    <div>
+      <div class="hi">{{ greeting }} 👋</div>
+      <div class="name">{{ auth.user?.firstName || auth.user?.name }}</div>
+    </div>
+    <span class="spacer"></span>
+    <RouterLink to="/notifications" class="icon-btn" aria-label="Notifikasi">
+      <AppIcon name="bell" :size="24" />
+      <span v-if="unread" class="dot" aria-hidden="true" style="position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red)"></span>
+    </RouterLink>
+  </section>
+
+  <div class="clock" role="timer" aria-live="off"><AppIcon name="calendar" :size="20" />{{ clock }}</div>
+
+  <section class="akhlak-banner" aria-label="Nilai AKHLAK">
+    <div class="akhlak-word"><span class="a">AKH</span><span class="b">LAK</span></div>
+    <div class="akhlak-vals">
+      <div v-for="(v, i) in akhlak" :key="v.key">
+        <b :class="{ t: i >= 3 }">{{ v.key.toUpperCase() }}</b><span>{{ v.description }}</span>
+      </div>
     </div>
   </section>
 
-  <h2 style="margin-top:22px">Nilai AKHLAK</h2>
-  <div class="akhlak">
-    <div v-for="a in akhlak.data.value || []" :key="a.key" class="card"><b>{{ a.key }}</b><div class="small muted">{{ a.description }}</div></div>
-  </div>
-
-  <div class="row" style="margin-top:22px"><h2 style="margin:0">Berita terbaru</h2><span class="spacer"></span><RouterLink to="/news" class="small">Semua</RouterLink></div>
-  <LoadState :loading="news.loading.value" :error="news.error.value" :empty="!news.data.value?.length" @retry="news.reload">
-    <div class="grid two" style="margin-top:10px">
-      <RouterLink v-for="n in news.data.value.slice(0, 4)" :key="n.id" :to="`/news/${n.id}`" class="card link">
-        <span class="tag">{{ n.tag }}</span>
-        <h3 style="margin-top:8px">{{ n.title }}</h3>
-        <span class="small muted">{{ fmtDateTime(n.timestamp) }}</span>
-      </RouterLink>
-    </div>
-  </LoadState>
+  <h2 class="section-label">Explore RAPIM</h2>
+  <nav class="explore" aria-label="Explore RAPIM">
+    <RouterLink v-for="m in menu" :key="m.to" :to="m.to" class="tile">
+      <AppIcon :name="m.icon" :size="52" />
+      <span>{{ m.label }}</span>
+    </RouterLink>
+  </nav>
 </template>
 
 <script setup>
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useAuth } from '../../stores/auth'
 import { api } from '../../api/client'
-import { useLoad } from '../../components/useLoad'
-import { fmtDateTime } from '../../components/format'
-import LoadState from '../../components/LoadState.vue'
+import AppIcon from '../../components/AppIcon.vue'
 
 const auth = useAuth()
-const akhlak = useLoad(() => api.get('/api/akhlak'), [])
-const news = useLoad(() => api.get('/api/news'), [])
+const menu = [
+  { to: '/news', label: 'News', icon: 'news' }, { to: '/rundown', label: 'Rundown', icon: 'rundown' },
+  { to: '/gallery', label: 'Gallery', icon: 'gallery' }, { to: '/content', label: 'Content', icon: 'content' },
+  { to: '/ask', label: 'Ask the BoE', icon: 'ask' }, { to: '/selfie', label: 'Selfie', icon: 'selfie' },
+]
+// Left column: Amanah, Kompeten, Harmonis; right column: Loyal, Adaptif, Kolaboratif (CSS flows by column).
+const order = ['Amanah', 'Kompeten', 'Harmonis', 'Loyal', 'Adaptif', 'Kolaboratif']
+const values = ref([])
+const akhlak = computed(() => {
+  const by = Object.fromEntries(values.value.map((v) => [v.key, v]))
+  return order.map((k) => by[k] || { key: k, description: '' })
+})
+
+const now = ref(new Date())
+let timer
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const pad = (n) => String(n).padStart(2, '0')
+const clock = computed(() => {
+  const d = now.value
+  return `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()} | ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+})
+const greeting = computed(() => {
+  const h = now.value.getHours()
+  return h < 11 ? 'Good Morning' : h < 15 ? 'Good Afternoon' : h < 19 ? 'Good Evening' : 'Good Night'
+})
+
+const unread = ref(false)
+onMounted(async () => {
+  timer = setInterval(() => (now.value = new Date()), 1000)
+  try { values.value = await api.get('/api/akhlak') } catch { /* banner keeps the keys */ }
+  try { unread.value = (await api.get('/api/notifications')).some((n) => n.unread) } catch { /* ignore */ }
+})
+onBeforeUnmount(() => clearInterval(timer))
 </script>
