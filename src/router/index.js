@@ -20,6 +20,7 @@ const routes = [
       { path: 'gallery', component: () => import('../views/attendee/GalleryView.vue') },
       { path: 'content', component: () => import('../views/attendee/ContentView.vue') },
       { path: 'ask', component: () => import('../views/attendee/AskBoeView.vue') },
+      { path: 'selfie', component: () => import('../views/attendee/SelfieView.vue') },
       { path: 'attendance', component: () => import('../views/attendee/AttendanceView.vue') },
       { path: 'notifications', component: () => import('../views/attendee/NotificationsView.vue') },
       { path: 'settings', component: () => import('../views/attendee/SettingsView.vue') },
