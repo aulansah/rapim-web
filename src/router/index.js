@@ -27,6 +27,11 @@ const routes = [
     meta: { auth: true, admin: true },
     children: [
       { path: '', component: () => import('../views/admin/DashboardView.vue') },
+      { path: 'news', component: () => import('../views/admin/AdminNewsView.vue') },
+      { path: 'rundown', component: () => import('../views/admin/AdminRundownView.vue') },
+      { path: 'questions', component: () => import('../views/admin/AdminQuestionsView.vue') },
+      { path: 'notifications', component: () => import('../views/admin/AdminNotificationsView.vue') },
+      { path: 'gallery', component: () => import('../views/admin/AdminGalleryView.vue') },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
