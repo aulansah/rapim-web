@@ -13,6 +13,7 @@ const routes = [
       { path: 'news', component: () => import('../views/attendee/NewsView.vue') },
       { path: 'news/:id', component: () => import('../views/attendee/NewsDetailView.vue') },
       { path: 'rundown', component: () => import('../views/attendee/RundownView.vue') },
+      { path: 'ask', component: () => import('../views/attendee/AskBoeView.vue') },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
