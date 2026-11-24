@@ -4,6 +4,17 @@ import { useAuth } from '../stores/auth'
 const routes = [
   { path: '/login', component: () => import('../views/LoginView.vue'), meta: { guest: true } },
   { path: '/register', component: () => import('../views/RegisterView.vue'), meta: { guest: true } },
+  {
+    path: '/',
+    component: () => import('../layouts/AttendeeLayout.vue'),
+    meta: { auth: true },
+    children: [
+      { path: '', component: () => import('../views/attendee/HomeView.vue') },
+      { path: 'news', component: () => import('../views/attendee/NewsView.vue') },
+      { path: 'news/:id', component: () => import('../views/attendee/NewsDetailView.vue') },
+      { path: 'rundown', component: () => import('../views/attendee/RundownView.vue') },
+    ],
+  },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
