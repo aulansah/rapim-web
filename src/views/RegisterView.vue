@@ -4,17 +4,17 @@
       <RapimLogo />
       <form class="stack" @submit.prevent="submit" novalidate>
         <label class="field">Nama lengkap <input v-model.trim="f.name" autocomplete="name" />
-          <span v-if="errs.name" class="err">Nama {{ errs.name }}</span></label>
+          <span v-if="errs.name" class="err">Nama minimal 2 karakter.</span></label>
         <label class="field">Email <input v-model.trim="f.email" type="email" autocomplete="email" />
-          <span v-if="errs.email" class="err">Email {{ errs.email }}</span></label>
-        <label class="field">Password <input v-model="f.password" type="password" autocomplete="new-password" />
-          <span v-if="errs.password" class="err">Password {{ errs.password }}</span></label>
+          <span v-if="errs.email" class="err">Format email tidak valid.</span></label>
+        <label class="field">Kata Sandi <input v-model="f.password" type="password" autocomplete="new-password" />
+          <span v-if="errs.password" class="err">Kata sandi minimal 8 karakter.</span></label>
         <label class="field">Jabatan <input v-model.trim="f.jobTitle" /></label>
         <label class="field">Perusahaan <input v-model.trim="f.company" /></label>
         <p v-if="error" class="err" role="alert" style="margin:0">{{ error }}</p>
         <button class="btn primary block" :disabled="busy">{{ busy ? 'Memproses…' : 'Daftar' }}</button>
       </form>
-      <p class="small muted" style="margin:0;text-align:center">Sudah punya akun? <RouterLink to="/login">Masuk</RouterLink></p>
+      <p class="small muted" style="margin:0;text-align:center">Sudah memiliki akun? <RouterLink to="/login">Masuk</RouterLink></p>
     </div>
   </div>
 </template>
@@ -42,7 +42,7 @@ async function submit() {
   } catch (e) {
     // 422 carries one message per JSON field; show them next to the inputs.
     if (e.status === 422) errs.value = e.details
-    else error.value = e.status === 409 ? 'Email sudah terdaftar.' : e.message
+    else error.value = e.status === 409 ? 'Email sudah terdaftar.' : 'Pendaftaran gagal. Silakan coba kembali.'
   } finally {
     busy.value = false
   }

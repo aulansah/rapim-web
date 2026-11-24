@@ -6,15 +6,15 @@
         <label class="field">Email
           <input v-model.trim="email" type="email" autocomplete="username" required />
         </label>
-        <label class="field">Password
+        <label class="field">Kata Sandi
           <input v-model="password" type="password" autocomplete="current-password" required />
         </label>
         <p v-if="error" class="err" role="alert" style="margin:0">{{ error }}</p>
         <button class="btn primary block" :disabled="busy">{{ busy ? 'Memproses…' : 'Masuk' }}</button>
       </form>
-      <p class="small muted" style="margin:0;text-align:center">Belum punya akun? <RouterLink to="/register">Daftar</RouterLink></p>
+      <p class="small muted" style="margin:0;text-align:center">Belum memiliki akun? <RouterLink to="/register">Daftar</RouterLink></p>
       <div class="demo">
-        Akun demo (password <code>rapim12345</code>):
+        Akun demonstrasi (kata sandi: <code>rapim12345</code>)
         <div class="row" style="margin-top:6px">
           <button class="btn sm" type="button" @click="fill('auldy@rapim.test')">Peserta</button>
           <button class="btn sm" type="button" @click="fill('admin@rapim.test')">Admin</button>
@@ -50,7 +50,7 @@ async function submit() {
     await auth.login(email.value, password.value)
     router.push(route.query.next || (auth.isAdmin ? '/admin' : '/'))
   } catch (e) {
-    error.value = e.status === 401 ? 'Email atau password salah.' : e.message
+    error.value = e.status === 401 ? 'Email atau kata sandi salah.' : e.status === 429 ? 'Terlalu banyak percobaan. Silakan coba beberapa saat lagi.' : 'Tidak dapat terhubung ke server. Silakan coba kembali.'
   } finally {
     busy.value = false
   }

@@ -12,7 +12,7 @@
       </nav>
       <div class="foot">
         <span>{{ auth.user?.name }}</span>
-        <RouterLink to="/" class="btn sm">Lihat sebagai peserta</RouterLink>
+        <RouterLink to="/" class="btn sm">Tampilan Peserta</RouterLink>
         <button class="btn sm" type="button" @click="logout">Keluar</button>
       </div>
     </aside>

@@ -3,7 +3,7 @@
   <div class="selfie-stage">
     <canvas v-show="photo" ref="canvas" aria-label="Pratinjau selfie"></canvas>
     <div v-if="!photo" style="display:grid;justify-items:center;gap:8px;padding:20px;text-align:center">
-      <AppIcon name="camera" :size="44" /><span class="small">Ambil foto atau pilih dari galeri</span>
+      <AppIcon name="camera" :size="44" /><span class="small">Silakan ambil foto atau pilih foto dari galeri</span>
     </div>
   </div>
   <div class="frames" style="margin-top:12px" role="radiogroup" aria-label="Frame">
@@ -16,7 +16,6 @@
     </label>
     <button class="btn" type="button" :disabled="!photo" style="flex:1" @click="save">Simpan</button>
   </div>
-  <p class="small muted">Foto diproses di browser. Upload ke galeri acara belum tersedia di API.</p>
 </template>
 
 <script setup>

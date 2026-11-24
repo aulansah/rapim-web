@@ -5,7 +5,7 @@
     <div class="grid two">
       <label class="field">Hari <input v-model.trim="f.day" placeholder="Day 1" /></label>
       <label class="field">URL gambar <input v-model.trim="f.imageUrl" type="url" placeholder="https://…" />
-        <span v-if="errs.imageUrl" class="err">URL {{ errs.imageUrl }}</span></label>
+        <span v-if="errs.imageUrl" class="err">URL gambar tidak valid.</span></label>
     </div>
     <label class="field">Keterangan <input v-model.trim="f.caption" /></label>
     <div><button class="btn primary" :disabled="!f.day || !f.imageUrl">Tambah</button></div>
@@ -35,12 +35,12 @@ async function add() {
   errs.value = {}
   try {
     await api.post('/api/gallery', { ...f })
-    toast('Foto ditambahkan')
+    toast('Foto berhasil ditambahkan')
     Object.assign(f, { imageUrl: '', caption: '' })
     reload()
   } catch (e) {
     if (e.status === 422) errs.value = e.details
-    else toast(e.message, 'error')
+    else toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   }
 }
 </script>

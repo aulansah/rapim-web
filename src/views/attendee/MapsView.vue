@@ -29,7 +29,7 @@ onMounted(async () => {
   try {
     venue.value = await api.get('/api/location')
   } catch (e) {
-    error.value = e.message
+    error.value = 'Lokasi acara gagal dimuat. Silakan periksa koneksi Anda.'
     return
   }
   const v = venue.value
