@@ -1,6 +1,6 @@
 <template>
   <PageHeader title="Presence">
-    <RouterLink to="/attendance" class="btn sm">Riwayat</RouterLink>
+    <RouterLink to="/attendance" class="btn sm">Riwayat Presensi</RouterLink>
   </PageHeader>
   <section class="presence">
     <div class="who">{{ presence?.userName || auth.user?.name }}</div>
@@ -19,14 +19,10 @@
       <div class="row"><b>Scan QR Code</b><span class="spacer"></span><button class="btn sm" type="button" @click="closeScanner">Tutup</button></div>
       <template v-if="cameraOk">
         <video ref="video" playsinline muted></video>
-        <p class="small muted" style="margin:0">Arahkan kamera ke QR presensi.</p>
+        <p class="small muted" style="margin:0">Arahkan kamera ke QR Code presensi yang tersedia di lokasi acara.</p>
       </template>
-      <template v-else>
-        <p class="small muted" style="margin:0">{{ cameraMsg }}</p>
-        <div style="display:grid;place-items:center"><QrCode v-if="presence" :value="presence.qrValue" :size="180" /></div>
-        <p class="small muted" style="margin:0">Di web, check-in memakai QR milikmu di atas plus lokasi browser.</p>
-      </template>
-      <button class="btn primary block" type="button" @click="submit(presence?.qrValue)">Check-in dengan QR saya</button>
+      <p v-else class="small muted" style="margin:0">{{ cameraMsg }}</p>
+      <button class="btn primary block" type="button" @click="submit(presence?.qrValue)">Kirim Presensi</button>
     </div>
   </div>
 </template>
@@ -36,7 +32,6 @@ import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { api } from '../../api/client'
 import { useAuth } from '../../stores/auth'
 import PageHeader from '../../components/PageHeader.vue'
-import QrCode from '../../components/QrCode.vue'
 
 const auth = useAuth()
 const presence = ref(null)
@@ -65,7 +60,7 @@ async function openScanner() {
   result.value = null
   cameraOk.value = false
   if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-    cameraMsg.value = 'Browser ini belum bisa memindai QR lewat kamera.'
+    cameraMsg.value = 'Pemindaian melalui kamera tidak tersedia pada perangkat ini. Silakan tekan tombol di bawah untuk melanjutkan presensi.'
     return
   }
   try {
@@ -83,7 +78,7 @@ async function openScanner() {
     }, 400)
   } catch {
     cameraOk.value = false
-    cameraMsg.value = 'Izin kamera ditolak atau kamera tidak tersedia.'
+    cameraMsg.value = 'Akses kamera tidak diizinkan. Silakan aktifkan izin kamera, atau tekan tombol di bawah untuk melanjutkan presensi.'
   }
 }
 
@@ -112,7 +107,7 @@ async function submit(qrValue) {
     const pos = await position()
     result.value = await api.post('/api/presence/checkin', { qrValue: qrValue || '', ...(pos || {}) })
   } catch (e) {
-    result.value = { success: false, message: e.message }
+    result.value = { success: false, message: 'Presensi gagal dikirim. Silakan coba kembali.' }
   } finally {
     busy.value = false
   }

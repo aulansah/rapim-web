@@ -2,7 +2,7 @@
   <PageHeader title="Ask the BoE" back="/" />
   <form class="card stack" @submit.prevent="ask">
     <label class="field">Pertanyaan untuk Board of Executives
-      <textarea v-model="question" maxlength="500" placeholder="Tulis pertanyaanmu (5–500 karakter)"></textarea>
+      <textarea v-model="question" maxlength="500" placeholder="Tulis pertanyaan Anda (5–500 karakter)"></textarea>
     </label>
     <div class="row">
       <span class="small muted">{{ question.length }}/500</span><span class="spacer"></span>
@@ -46,9 +46,9 @@ async function ask() {
     const item = await api.post('/api/askboe', { question: question.value })
     data.value = [...data.value, item]
     question.value = ''
-    toast('Pertanyaan terkirim')
+    toast('Pertanyaan berhasil dikirim')
   } catch (e) {
-    toast(e.details?.question ? `Pertanyaan ${e.details.question}` : e.message, 'error')
+    toast(e.status === 422 ? 'Pertanyaan harus terdiri dari 5–500 karakter.' : 'Pertanyaan gagal dikirim. Silakan coba kembali.', 'error')
   } finally {
     busy.value = false
   }
@@ -64,7 +64,7 @@ async function toggle(q) {
     Object.assign(q, fresh)
   } catch (e) {
     Object.assign(q, before)
-    toast(e.message, 'error')
+    toast('Dukungan gagal disimpan. Silakan coba kembali.', 'error')
   }
 }
 </script>

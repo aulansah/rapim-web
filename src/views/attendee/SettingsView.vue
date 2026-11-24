@@ -12,13 +12,13 @@
     <h2 style="font-size:1rem">Preferensi</h2>
     <LoadState :loading="settings.loading.value" :error="settings.error.value" @retry="settings.reload">
       <form class="stack" v-if="settings.data.value" @change="saveSettings" @submit.prevent>
-        <label class="row"><input type="checkbox" style="width:auto" v-model="settings.data.value.pushNotifications" /> Push notification</label>
+        <label class="row"><input type="checkbox" style="width:auto" v-model="settings.data.value.pushNotifications" /> Notifikasi push</label>
         <label class="row"><input type="checkbox" style="width:auto" v-model="settings.data.value.rundownReminder" /> Pengingat rundown</label>
-        <label class="row"><input type="checkbox" style="width:auto" v-model="settings.data.value.darkMode" /> Mode gelap (di app)</label>
+        <label class="row"><input type="checkbox" style="width:auto" v-model="settings.data.value.darkMode" /> Mode gelap (aplikasi seluler)</label>
         <label class="field">Bahasa
           <select v-model="settings.data.value.language"><option>Indonesia</option><option>English</option></select>
         </label>
-        <p class="small muted" style="margin:0">Versi app {{ settings.data.value.appVersion }} · tersimpan otomatis</p>
+        <p class="small muted" style="margin:0">Versi aplikasi {{ settings.data.value.appVersion }} · Perubahan tersimpan secara otomatis</p>
       </form>
     </LoadState>
   </div>
@@ -40,17 +40,17 @@ const settings = useLoad(() => api.get('/api/settings'))
 async function saveProfile() {
   try {
     auth.updateUser(await api.patch('/api/profile', { ...p }))
-    toast('Profil disimpan')
+    toast('Profil berhasil disimpan')
   } catch (e) {
-    toast(e.message, 'error')
+    toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   }
 }
 async function saveSettings() {
   try {
     settings.data.value = await api.put('/api/settings', settings.data.value)
-    toast('Pengaturan disimpan')
+    toast('Pengaturan berhasil disimpan')
   } catch (e) {
-    toast(e.message, 'error')
+    toast('Perubahan gagal disimpan. Silakan coba kembali.', 'error')
     settings.reload()
   }
 }

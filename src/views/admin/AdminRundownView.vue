@@ -52,16 +52,16 @@ async function run(fn, ok) {
     toast(ok)
     reload()
   } catch (e) {
-    toast(e.status === 422 ? Object.entries(e.details).map(([k, v]) => `${k} ${v}`).join(', ') : e.message, 'error')
+    toast(e.status === 422 ? 'Data belum lengkap atau formatnya tidak valid.' : 'Perubahan gagal disimpan. Silakan coba kembali.', 'error')
   }
 }
 const addDay = () => run(async () => {
   await api.post('/api/rundown/days', { ...day })
   Object.assign(day, { label: '', date: '' })
-}, 'Hari ditambahkan')
+}, 'Hari berhasil ditambahkan')
 const addSession = () => run(async () => {
   await api.post(`/api/rundown/days/${s.dayId}/sessions`, { time: s.time, title: s.title, location: s.location })
   Object.assign(s, { time: '', title: '', location: '' })
-}, 'Sesi ditambahkan')
-const removeSession = (x) => run(() => api.del(`/api/rundown/sessions/${x.id}`), 'Sesi dihapus')
+}, 'Sesi berhasil ditambahkan')
+const removeSession = (x) => run(() => api.del(`/api/rundown/sessions/${x.id}`), 'Sesi berhasil dihapus')
 </script>

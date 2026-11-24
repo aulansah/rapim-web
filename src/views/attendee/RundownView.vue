@@ -11,7 +11,7 @@
           <div><b>{{ s.title }}</b><div class="small muted">{{ s.location }}</div></div>
         </li>
       </ul>
-      <p v-if="day && !day.sessions.length" class="muted">Belum ada sesi.</p>
+      <p v-if="day && !day.sessions.length" class="muted">Belum ada sesi yang dijadwalkan.</p>
     </div>
   </LoadState>
 </template>
