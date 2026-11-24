@@ -14,6 +14,7 @@ const routes = [
       { path: 'news/:id', component: () => import('../views/attendee/NewsDetailView.vue') },
       { path: 'rundown', component: () => import('../views/attendee/RundownView.vue') },
       { path: 'ask', component: () => import('../views/attendee/AskBoeView.vue') },
+      { path: 'presence', component: () => import('../views/attendee/PresenceView.vue') },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },
