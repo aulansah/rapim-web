@@ -27,6 +27,17 @@ Akun demo (password `rapim12345`): `auldy@rapim.test` (peserta) dan `admin@rapim
 
 Ganti alamat backend dengan `VITE_API_PROXY` (lihat `.env.example`).
 
+## Versi online (Vercel)
+
+1. Deploy backend lebih dulu (lihat README `rapim-api`, bagian *Versi lokal dan online*), catat URL-nya, misalnya `https://rapim-api.onrender.com`.
+2. Ganti URL tujuan rewrite `/api/:path*` di `vercel.json` dengan URL backend tersebut, lalu commit.
+3. Di Vercel: **Add New → Project → import repo `rapim-web`**. Framework terdeteksi sebagai Vite; tidak perlu environment variable.
+4. Isi `CORS_ORIGINS` di backend dengan URL Vercel (mis. `https://rapim-web.vercel.app`).
+
+`vercel.json` meneruskan `/api/*` ke backend, sehingga browser tetap melihat satu origin (sama seperti proxy Vite saat lokal
+dan nginx di Docker). Aturan kedua mengarahkan semua path lain ke `index.html` agar refresh di `/admin/news` tidak 404.
+Setiap push ke `main` otomatis dideploy oleh Vercel; GitHub Actions (`.github/workflows/ci.yml`) menjalankan test dan build pada setiap push dan PR.
+
 ## Struktur
 
 ```
