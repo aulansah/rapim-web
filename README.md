@@ -36,7 +36,7 @@ Ganti alamat backend dengan `VITE_API_PROXY` (lihat `.env.example`).
 
 `vercel.json` meneruskan `/api/*` ke backend, sehingga browser tetap melihat satu origin (sama seperti proxy Vite saat lokal
 dan nginx di Docker). Aturan kedua mengarahkan semua path lain ke `index.html` agar refresh di `/admin/news` tidak 404.
-Setiap push ke `main` otomatis dideploy oleh Vercel; GitHub Actions (`.github/workflows/ci.yml`) menjalankan test dan build pada setiap push dan PR.
+Atur **Production Branch** di Vercel (Settings → Git) menjadi `master`, sehingga setiap push ke `master` otomatis dideploy; GitHub Actions (`.github/workflows/ci.yml`) menjalankan test dan build pada setiap push dan PR.
 
 ## Struktur
 
