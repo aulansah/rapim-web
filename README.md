@@ -1,67 +1,121 @@
 # rapim-web
 
-Web app untuk **RAPIM TelkomGroup**, satu aplikasi untuk dua peran:
+Web app for **RAPIM TelkomGroup**, in Vue 3. One app with two faces:
 
-- **Peserta** — tampilannya mengikuti app RAPIM TelkomGroup (Poppins, satu kolom selebar HP, bottom tab
-  **Home · Feedback · Presence · Maps · Profile**):
-  - Home: sapaan + jam, banner AKHLAK, grid *Explore RAPIM* (News, Rundown, Gallery, Content, Ask the BoE, Selfie)
-  - Feedback: kartu survei dengan QR; Presence: tombol **SCAN QR CODE** (kamera + `BarcodeDetector` bila browser mendukung,
-    selain itu QR milik sendiri) + lokasi browser; Maps: peta penuh + kartu **Go To Location**
-  - Profile: My Attendance, Notifications (deep link `rapim://app/...` dibuka sebagai halaman web), Settings, Help & Support
-- **Admin** (`/admin`): dashboard, kelola berita, rundown, jawab pertanyaan, kirim notifikasi, tambah foto galeri.
+- **Attendee** pages that look like the RAPIM mobile app: home with the
+  AKHLAK banner and the *Explore RAPIM* menu, rundown, news, gallery,
+  materials, Ask the BoE with upvotes, attendance check-in with a QR code and
+  the browser location, the venue map, notifications, profile and settings,
+  and a selfie with an event frame.
+- **Admin panel** for the organizers (role `admin`): summary, news, rundown,
+  answers for Ask the BoE, notifications and gallery.
 
-Backend: [`rapim-api`](../rapim-api) (Go + Fiber). Stack web: Vite, Vue 3 (`<script setup>`), Vue Router, Pinia, Leaflet, qrcode, Vitest.
+It talks to [rapim-api](https://github.com/aulansah/rapim-api), the same
+backend as the Flutter app [rapim-app](https://github.com/aulansah/rapim-app).
+An account works in both.
 
-## Menjalankan
+| Login | Home | Presence |
+| --- | --- | --- |
+| ![Login](docs/screenshots/login.jpg) | ![Home](docs/screenshots/home.jpg) | ![Presence](docs/screenshots/presence.jpg) |
+
+| Scan QR Code | Feedback | News |
+| --- | --- | --- |
+| ![Scan](docs/screenshots/presence-scan.jpg) | ![Feedback](docs/screenshots/feedback.jpg) | ![News](docs/screenshots/news.jpg) |
+
+| Profile | Admin: dashboard |
+| --- | --- |
+| ![Profile](docs/screenshots/profile.jpg) | ![Admin](docs/screenshots/admin-dashboard.jpg) |
+
+## Run it
+
+You need Node 20+ and a running rapim-api.
 
 ```bash
-# 1. jalankan backend dulu (di folder rapim-api)
-docker compose up --build          # API di http://localhost:8080, data demo otomatis
+# 1. Backend, in the rapim-api folder
+docker compose up --build -d
 
-# 2. web
+# 2. Web, in this folder
 npm install
-npm run dev                        # http://localhost:5173 (proxy /api -> localhost:8080)
+npm run dev          # http://localhost:5173
 ```
 
-Akun demo (password `rapim12345`): `auldy@rapim.test` (peserta) dan `admin@rapim.test` (admin). Di halaman login ada tombol pengisi cepat.
+Sign in with the demo accounts (password `rapim12345`): `auldy@rapim.test`
+(attendee) or `admin@rapim.test` (admin). The login page has buttons that fill
+them in.
 
-Ganti alamat backend dengan `VITE_API_PROXY` (lihat `.env.example`).
+The dev server forwards `/api` to `http://localhost:8080`. To point
+elsewhere, copy `.env.example` to `.env` and set `VITE_API_PROXY`.
 
-## Versi online (Vercel)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Unit tests (Vitest) |
+| `npm run build` | Production build to `dist/` |
+| `npm run preview` | Serve the build locally |
 
-1. Deploy backend lebih dulu (lihat README `rapim-api`, bagian *Versi lokal dan online*), catat URL-nya, misalnya `https://rapim-api.onrender.com`.
-2. Ganti URL tujuan rewrite `/api/:path*` di `vercel.json` dengan URL backend tersebut, lalu commit.
-3. Di Vercel: **Add New → Project → import repo `rapim-web`**. Framework terdeteksi sebagai Vite; tidak perlu environment variable.
-4. Isi `CORS_ORIGINS` di backend dengan URL Vercel (mis. `https://rapim-web.vercel.app`).
+Online, the app is deployed on Vercel: `vercel.json` forwards `/api/*` to
+the backend on Render and sends every other path to `index.html`. Set the
+Vercel **Production Branch** to `master`.
 
-`vercel.json` meneruskan `/api/*` ke backend, sehingga browser tetap melihat satu origin (sama seperti proxy Vite saat lokal
-dan nginx di Docker). Aturan kedua mengarahkan semua path lain ke `index.html` agar refresh di `/admin/news` tidak 404.
-Atur **Production Branch** di Vercel (Settings → Git) menjadi `master`, sehingga setiap push ke `master` otomatis dideploy; GitHub Actions (`.github/workflows/ci.yml`) menjalankan test dan build pada setiap push dan PR.
+## How it is built
 
-## Struktur
+| Part | Choice |
+| --- | --- |
+| Framework | Vue 3 (`<script setup>`), Vite |
+| State | Pinia: `auth` (session, role) |
+| Routing | vue-router; `meta.auth`, `meta.guest` and `meta.admin` guard pages, admins land on `/admin` |
+| HTTP | Small `fetch` wrapper in `src/api/client.js` |
+| Maps | Leaflet with OpenStreetMap tiles. Free, no API key |
+| QR | `qrcode` draws the attendance and feedback QR codes |
+| Camera | `getUserMedia` + `BarcodeDetector` when the browser has both |
+| Style | Plain CSS with RAPIM tokens (red `#E30613`), Poppins, own SVG icons |
+| Tests | Vitest + jsdom |
+| Serving | nginx in Docker, Vercel online |
+
+Things worth noting:
+
+- **One token refresh for many requests.** When several requests get 401 at
+  once, they wait on a single `/api/auth/refresh` call and then retry. The
+  backend rotates refresh tokens and treats a reused one as theft, so
+  refreshing twice would log the user out. A test proves three failed
+  requests trigger one refresh.
+- **Same origin everywhere.** The browser always calls `/api`: the Vite proxy
+  in development, nginx in Docker and a rewrite on Vercel forward it to the
+  backend, so there is no CORS setup and the token never goes to another
+  origin.
+- **The server decides the check-in.** The page sends the QR value and the
+  browser position; the backend checks the QR, the location and the
+  geofence, and answers with a code that the page turns into a formal
+  message.
+- **Optimistic upvotes.** The vote count changes immediately and is rolled
+  back if the request fails; this is safe because the backend vote is
+  idempotent.
+- **App deep links work on the web.** Notifications carry links such as
+  `rapim://app/rundown`; `deepLinkToRoute` maps them to web routes and
+  ignores anything else.
+- **Admin pages are hidden, not trusted.** The router hides them from
+  attendees, but the backend enforces the role (`403`).
+- **Formal user-facing text.** Raw server errors are never shown; each page
+  maps failures to a clear message.
 
 ```
 src/
-  api/client.js        fetch + Bearer token + refresh otomatis saat 401 (satu refresh untuk banyak request)
-  stores/auth.js       Pinia: sesi, login/register/logout, isAdmin
-  router/index.js      route + guard (auth, guest, admin)
-  layouts/             AttendeeLayout (top/bottom nav), AdminLayout (sidebar)
-  views/attendee/      halaman peserta
-  views/admin/         halaman admin
-  components/          AppIcon (ikon garis + aksen merah), PageHeader, LoadState, QrCode, toast, useLoad, format
-tests/                 Vitest: api client (refresh, error 422, 204) dan helper format
+├── api/           client.js (fetch + bearer token + shared refresh)
+├── stores/        auth
+├── router/        routes and guards
+├── layouts/       AttendeeLayout (bottom tabs), AdminLayout (sidebar)
+├── views/
+│   ├── attendee/  Home, Feedback, Presence, Maps, Profile, News, Rundown, Gallery,
+│   │              Content, AskBoe, Selfie, Attendance, Notifications, Settings, Help
+│   └── admin/     Dashboard, News, Rundown, Questions, Notifications, Gallery
+├── components/    AppIcon, PageHeader, LoadState, QrCode, RapimLogo, toast, useLoad, format
+└── styles/        main.css
+tests/             client.test.js, format.test.js
 ```
 
-Keputusan penting:
-- **Same-origin `/api`**: dev memakai proxy Vite, production memakai nginx (`nginx.conf`), jadi tidak ada urusan CORS dan token tidak dikirim ke origin lain.
-- **Refresh token**: kalau beberapa request kena 401 bersamaan, hanya satu `POST /api/auth/refresh` yang dikirim (rotasi di backend membuat refresh kedua gagal, jadi deduplikasi ini wajib).
-- **Guard admin di UI hanya kenyamanan**; otorisasi sebenarnya di backend (`RequireRole("admin")` → 403).
-- Token disimpan di `localStorage` agar sederhana. Untuk production yang lebih ketat: refresh token di cookie `HttpOnly`.
+## Git workflow
 
-## Test & build
-
-```bash
-npm test            # Vitest
-npm run build       # output ke dist/
-docker build -t rapim-web .   # nginx, proxy /api ke service "api"
-```
+`master` (release, tagged), `qa` (testing), `dev` (integration), and one
+`feature/<name>` branch per change, merged into `dev` with `--no-ff`.
+Commits follow Conventional Commits. GitHub Actions runs `npm test` and
+`npm run build` on every push to `master`, `qa` and `dev`.
